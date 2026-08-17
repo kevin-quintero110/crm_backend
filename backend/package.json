@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "crm-backend",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -7,14 +7,17 @@
     "dev": "nodemon index.js"
   },
   "dependencies": {
-    "@prisma/client": "^6.2.0",
     "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.1",
-    "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
-    "prisma": "^6.2.0",
-    "shortid": "^2.2.16"
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^1.4.5-lts.2",
+    "mysql2": "^3.23.3",
+    "pg": "^8.23.0",
+    "shortid": "^2.2.17"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
   }
 }

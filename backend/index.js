@@ -1,38 +1,25 @@
 const express = require('express');
-const path = require('path');
 const cors = require('cors');
-require('dotenv').config({
-    path: path.resolve(__dirname, '.env')
-});
+const dotenv = require('dotenv');
+const path = require('path');
 
-const routes = require('./routes');
+dotenv.config();
 
 const app = express();
+const port = process.env.PORT || 5000;
 
 // Middlewares
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Carpeta pública para uploads
+// Archivos estáticos
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// CORS - PERMITIR TODOS EN PRODUCCIÓN
-const corsOptions = {
-    origin: process.env.FRONTEND_URL || '*',
-    credentials: true
-};
-app.use(cors(corsOptions));
-
-// Rutas
-app.use('/', routes());
-
-// PUERTO
-const port = process.env.PORT || 5000;
+// RUTAS - Aquí está el problema
+app.use('/', require('./routes')());  // <-- Debe tener los paréntesis
 
 // Iniciar servidor
-app.listen(port, '0.0.0.0', () => {
-    console.log(`🚀 Backend corriendo en puerto ${port}`);
+app.listen(port, () => {
+    console.log(`🚀 Backend corriendo en http://localhost:${port}`);
 });
-
-// Exportar para pruebas
-module.exports = app;

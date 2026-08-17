@@ -1,10 +1,10 @@
-const { prisma } = require('../config/db');
+const multer = require('multer');
+const shortid = require('shortid');
+const Producto = require('../models/productoModel');
 
 const serializeProducto = (producto) => producto ? { ...producto, _id: producto.id } : producto;
 
-const multer = require('multer');
-const shortid = require('shortid');
-
+// Configuración de Multer
 const configuracionMulter = {
     storage: multer.diskStorage({
         destination: (req, file, cb) => {
@@ -37,15 +37,13 @@ exports.subirArchivo = (req, res, next) => {
 
 exports.nuevoProducto = async (req, res, next) => {
     try {
-        const producto = await prisma.producto.create({
-            data: {
-                nombre: req.body.nombre,
-                precio: Number(req.body.precio) || 0,
-                imagen: req.file ? req.file.filename : req.body.imagen || null
-            }
+        const producto = await Producto.crear({
+            nombre: req.body.nombre,
+            precio: Number(req.body.precio) || 0,
+            imagen: req.file ? req.file.filename : req.body.imagen || null
         });
 
-        res.json({ mensaje: 'Se agrego un nuevo producto', producto: serializeProducto(producto) });
+        res.json({ mensaje: 'Se agregó un nuevo producto', producto: serializeProducto(producto) });
     } catch (error) {
         console.error(error);
         next(error);
@@ -54,7 +52,7 @@ exports.nuevoProducto = async (req, res, next) => {
 
 exports.mostrarProdutos = async (req, res, next) => {
     try {
-        const productos = await prisma.producto.findMany({ orderBy: { id: 'asc' } });
+        const productos = await Producto.obtenerTodos();
         res.json(productos.map(serializeProducto));
     } catch (error) {
         console.error(error);
@@ -64,9 +62,7 @@ exports.mostrarProdutos = async (req, res, next) => {
 
 exports.mostrarProduto = async (req, res, next) => {
     try {
-        const producto = await prisma.producto.findUnique({
-            where: { id: Number(req.params.idProducto) }
-        });
+        const producto = await Producto.obtenerPorId(Number(req.params.idProducto));
 
         if (!producto) {
             return res.status(404).json({ mensaje: 'Ese producto no existe' });
@@ -81,17 +77,17 @@ exports.mostrarProduto = async (req, res, next) => {
 
 exports.actualizarProducto = async (req, res, next) => {
     try {
-        const productoAnterior = await prisma.producto.findUnique({
-            where: { id: Number(req.params.idProducto) }
-        });
+        const id = Number(req.params.idProducto);
+        const productoAnterior = await Producto.obtenerPorId(id);
 
-        const producto = await prisma.producto.update({
-            where: { id: Number(req.params.idProducto) },
-            data: {
-                nombre: req.body.nombre ?? productoAnterior?.nombre,
-                precio: req.body.precio !== undefined ? Number(req.body.precio) : productoAnterior?.precio,
-                imagen: req.file ? req.file.filename : productoAnterior?.imagen
-            }
+        if (!productoAnterior) {
+            return res.status(404).json({ mensaje: 'Producto no encontrado' });
+        }
+
+        const producto = await Producto.actualizar(id, {
+            nombre: req.body.nombre ?? productoAnterior.nombre,
+            precio: req.body.precio !== undefined ? Number(req.body.precio) : productoAnterior.precio,
+            imagen: req.file ? req.file.filename : productoAnterior.imagen
         });
 
         res.json(serializeProducto(producto));
@@ -103,9 +99,13 @@ exports.actualizarProducto = async (req, res, next) => {
 
 exports.eliminarProducto = async (req, res, next) => {
     try {
-        await prisma.producto.delete({
-            where: { id: Number(req.params.idProducto) }
-        });
+        const id = Number(req.params.idProducto);
+        const eliminado = await Producto.eliminar(id);
+
+        if (!eliminado) {
+            return res.status(404).json({ mensaje: 'Producto no encontrado' });
+        }
+
         res.json({ mensaje: 'El Producto se ha eliminado' });
     } catch (error) {
         console.error(error);
@@ -116,15 +116,7 @@ exports.eliminarProducto = async (req, res, next) => {
 exports.buscarProducto = async (req, res, next) => {
     try {
         const { query } = req.params;
-        const productos = await prisma.producto.findMany({
-            where: {
-                nombre: {
-                    contains: query,
-                    mode: 'insensitive'
-                }
-            }
-        });
-
+        const productos = await Producto.buscar(query);
         res.json(productos.map(serializeProducto));
     } catch (error) {
         console.error(error);

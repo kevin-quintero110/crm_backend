@@ -1,20 +1,23 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const { prisma } = require('../config/db');
+const Usuario = require('../models/usuarioModel');
 
 exports.registrarUsuario = async (req, res) => {
     try {
-        const passwordHash = await bcrypt.hash(req.body.password, 12);
+        const { nombre, email, password } = req.body;
+        const passwordHash = await bcrypt.hash(password, 12);
 
-        const usuario = await prisma.usuario.create({
-            data: {
-                nombre: req.body.nombre,
-                email: req.body.email,
-                password: passwordHash
-            }
+        const usuario = await Usuario.crear({ nombre, email, password: passwordHash });
+
+        return res.json({ 
+            mensaje: 'Usuario creado correctamente', 
+            usuario: { 
+                id: usuario.id, 
+                _id: usuario.id, 
+                nombre: usuario.nombre, 
+                email: usuario.email 
+            } 
         });
-
-        return res.json({ mensaje: 'Usuario creado correctamente', usuario: { id: usuario.id, _id: usuario.id, nombre: usuario.nombre, email: usuario.email } });
     } catch (error) {
         console.error(error);
         return res.status(400).json({ mensaje: 'hubo un error', error: error.message });
@@ -24,14 +27,15 @@ exports.registrarUsuario = async (req, res) => {
 exports.autenticarUsuario = async (req, res, next) => {
     try {
         const { email, password } = req.body;
-        const usuario = await prisma.usuario.findUnique({ where: { email } });
+        const usuario = await Usuario.buscarPorEmail(email);
         const secret = process.env.JWT_SECRET || 'LLAVESECRETA';
 
         if (!usuario) {
             return res.status(401).json({ mensaje: 'ese usuario no existe' });
         }
 
-        if (!bcrypt.compareSync(password, usuario.password)) {
+        const passwordValido = await bcrypt.compare(password, usuario.password);
+        if (!passwordValido) {
             return res.status(401).json({ mensaje: 'Password Incorrecto' });
         }
 

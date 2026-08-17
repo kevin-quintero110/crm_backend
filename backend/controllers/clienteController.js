@@ -1,78 +1,86 @@
-const { prisma } = require('../config/db');
+const Cliente = require('../models/clienteModel');
 
 const serializeCliente = (cliente) => cliente ? { ...cliente, _id: cliente.id } : cliente;
 
 exports.nuevoCliente = async (req, res, next) => {
-  try {
-    const cliente = await prisma.cliente.create({
-      data: {
-        nombre: req.body.nombre,
-        apellido: req.body.apellido,
-        empresa: req.body.empresa,
-        email: req.body.email,
-        telefono: req.body.telefono
-      }
-    });
+    try {
+        const { nombre, email, telefono, empresa } = req.body;
+        
+        // Verificar si el email ya existe
+        const existente = await Cliente.obtenerPorEmail ? 
+            await Cliente.obtenerPorEmail(email) : null;
+        
+        if (existente) {
+            return res.status(400).json({ mensaje: 'Ya existe un cliente con ese email' });
+        }
 
-    res.json({ mensaje: 'se agrego un nuevo cliente', cliente: serializeCliente(cliente) });
-  } catch (error) {
-    console.error(error);
-    res.status(400).json({ mensaje: 'Error al crear cliente', error: error.message });
-    next(error);
-  }
+        const cliente = await Cliente.crear({ nombre, email, telefono, empresa });
+
+        res.json({ mensaje: 'Se agregó un nuevo cliente', cliente: serializeCliente(cliente) });
+    } catch (error) {
+        console.error(error);
+        res.status(400).json({ mensaje: 'Error al crear cliente', error: error.message });
+        next(error);
+    }
 };
 
 exports.mostrarClientes = async (req, res, next) => {
-  try {
-    const clientes = await prisma.cliente.findMany({ orderBy: { id: 'asc' } });
-    res.json(clientes.map(serializeCliente));
-  } catch (error) {
-    console.error(error);
-    next(error);
-  }
+    try {
+        const clientes = await Cliente.obtenerTodos();
+        res.json(clientes.map(serializeCliente));
+    } catch (error) {
+        console.error(error);
+        next(error);
+    }
 };
 
 exports.mostrarCliente = async (req, res, next) => {
-  try {
-    const cliente = await prisma.cliente.findUnique({
-      where: { id: Number(req.params.idCliente) }
-    });
+    try {
+        const cliente = await Cliente.obtenerPorId(Number(req.params.idCliente));
 
-    if (!cliente) {
-      return res.status(404).json({ mensaje: 'Ese cliente no existe' });
+        if (!cliente) {
+            return res.status(404).json({ mensaje: 'Ese cliente no existe' });
+        }
+
+        return res.json(serializeCliente(cliente));
+    } catch (error) {
+        console.error(error);
+        next(error);
     }
-
-    return res.json(serializeCliente(cliente));
-  } catch (error) {
-    console.error(error);
-    next(error);
-  }
 };
 
 exports.actualizarCliente = async (req, res, next) => {
-  try {
-    const cliente = await prisma.cliente.update({
-      where: { id: Number(req.params.idCliente) },
-      data: req.body
-    });
+    try {
+        const id = Number(req.params.idCliente);
+        const { nombre, email, telefono, empresa } = req.body;
 
-    res.json(serializeCliente(cliente));
-  } catch (error) {
-    console.error(error);
-    res.status(400).json({ mensaje: 'Error al actualizar cliente', error: error.message });
-    next(error);
-  }
+        const clienteActualizado = await Cliente.actualizar(id, { nombre, email, telefono, empresa });
+
+        if (!clienteActualizado) {
+            return res.status(404).json({ mensaje: 'Cliente no encontrado' });
+        }
+
+        res.json(serializeCliente(clienteActualizado));
+    } catch (error) {
+        console.error(error);
+        res.status(400).json({ mensaje: 'Error al actualizar cliente', error: error.message });
+        next(error);
+    }
 };
 
 exports.eliminarCliente = async (req, res, next) => {
-  try {
-    await prisma.cliente.delete({
-      where: { id: Number(req.params.idCliente) }
-    });
+    try {
+        const id = Number(req.params.idCliente);
+        const eliminado = await Cliente.eliminar(id);
 
-    res.json({ mensaje: 'El cliente se ha eliminado' });
-  } catch (error) {
-    console.error(error);
-    next(error);
-  }
+        if (!eliminado) {
+            return res.status(404).json({ mensaje: 'Cliente no encontrado' });
+        }
+
+        res.json({ mensaje: 'El cliente se ha eliminado' });
+    } catch (error) {
+        console.error(error);
+        res.status(400).json({ mensaje: 'Error al eliminar cliente', error: error.message });
+        next(error);
+    }
 };

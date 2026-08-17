@@ -16,10 +16,15 @@ app.use(express.urlencoded({ extended: true }));
 // Archivos estáticos
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// RUTAS - Aquí está el problema
-app.use('/', require('./routes')());  // <-- Debe tener los paréntesis
+// RUTAS - Asegúrate que sea así
+app.use('/', require('./routes')());
 
-// Iniciar servidor
-app.listen(port, () => {
-    console.log(`🚀 Backend corriendo en http://localhost:${port}`);
+// Ruta raíz para pruebas
+app.get('/', (req, res) => {
+    res.json({ mensaje: 'API CRM funcionando' });
+});
+
+// Iniciar servidor - OBLIGATORIO para Render
+app.listen(port, '0.0.0.0', () => {
+    console.log(`🚀 Backend corriendo en puerto ${port}`);
 });

@@ -1,76 +1,86 @@
-const multer = require('multer');
-const shortid = require('shortid');
 const Producto = require('../models/productoModel');
 
 const serializeProducto = (producto) => producto ? { ...producto, _id: producto.id } : producto;
 
-// Configuración de Multer
-const configuracionMulter = {
-    storage: multer.diskStorage({
-        destination: (req, file, cb) => {
-            cb(null, __dirname + '/../../uploads/');
-        },
-        filename: (req, file, cb) => {
-            const extension = file.mimetype.split('/')[1];
-            cb(null, `${shortid.generate()}.${extension}`);
-        }
-    }),
-    fileFilter(req, file, cb) {
-        if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/png') {
-            cb(null, true);
-        } else {
-            cb(new Error('Formato No válido'));
-        }
-    }
-};
 
-const upload = multer(configuracionMulter).single('imagen');
-
-exports.subirArchivo = (req, res, next) => {
-    upload(req, res, function (error) {
-        if (error) {
-            return res.status(400).json({ mensaje: error.message || error });
-        }
-        return next();
-    });
-};
 
 exports.nuevoProducto = async (req, res, next) => {
     try {
+        const { nombre, precio, imagen } = req.body;
+
+        if (!nombre || !precio) {
+            return res.status(400).json({ 
+                mensaje: 'Nombre y precio son obligatorios' 
+            });
+        }
+
         const producto = await Producto.crear({
-            nombre: req.body.nombre,
-            precio: Number(req.body.precio) || 0,
-            imagen: req.file ? req.file.filename : req.body.imagen || null
+            nombre: nombre,
+            precio: Number(precio),
+            imagen: imagen || null 
         });
 
-        res.json({ mensaje: 'Se agregó un nuevo producto', producto: serializeProducto(producto) });
+        res.json({ 
+            mensaje: 'Se agregó un nuevo producto', 
+            producto: serializeProducto(producto) 
+        });
     } catch (error) {
-        console.error(error);
+        console.error('Error al crear producto:', error);
+        
+        
+        if (error.code === '23505') {
+            return res.status(400).json({ 
+                mensaje: 'Ya existe un producto con ese nombre' 
+            });
+        }
+        
+        res.status(400).json({ 
+            mensaje: 'Error al crear producto', 
+            error: error.message 
+        });
         next(error);
     }
 };
 
-exports.mostrarProdutos = async (req, res, next) => {
+exports.mostrarProductos = async (req, res, next) => {
     try {
         const productos = await Producto.obtenerTodos();
         res.json(productos.map(serializeProducto));
     } catch (error) {
-        console.error(error);
+        console.error('Error al obtener productos:', error);
+        res.status(400).json({ 
+            mensaje: 'Error al obtener productos', 
+            error: error.message 
+        });
         next(error);
     }
 };
 
-exports.mostrarProduto = async (req, res, next) => {
+exports.mostrarProducto = async (req, res, next) => {
     try {
-        const producto = await Producto.obtenerPorId(Number(req.params.idProducto));
+        const id = Number(req.params.idProducto);
+        
+        if (!id || isNaN(id)) {
+            return res.status(400).json({ 
+                mensaje: 'ID de producto inválido' 
+            });
+        }
+
+        const producto = await Producto.obtenerPorId(id);
 
         if (!producto) {
-            return res.status(404).json({ mensaje: 'Ese producto no existe' });
+            return res.status(404).json({ 
+                mensaje: 'Ese producto no existe' 
+            });
         }
 
         return res.json(serializeProducto(producto));
     } catch (error) {
-        console.error(error);
+        console.error('Error al obtener producto:', error);
+        res.status(400).json({ 
+            mensaje: 'Error al obtener producto', 
+            error: error.message 
+        });
         next(error);
     }
 };
@@ -78,21 +88,45 @@ exports.mostrarProduto = async (req, res, next) => {
 exports.actualizarProducto = async (req, res, next) => {
     try {
         const id = Number(req.params.idProducto);
+        const { nombre, precio, imagen } = req.body;
+
+        
+        if (!id || isNaN(id)) {
+            return res.status(400).json({ 
+                mensaje: 'ID de producto inválido' 
+            });
+        }
+
+        
         const productoAnterior = await Producto.obtenerPorId(id);
 
         if (!productoAnterior) {
-            return res.status(404).json({ mensaje: 'Producto no encontrado' });
+            return res.status(404).json({ 
+                mensaje: 'Producto no encontrado' 
+            });
         }
 
+        
         const producto = await Producto.actualizar(id, {
-            nombre: req.body.nombre ?? productoAnterior.nombre,
-            precio: req.body.precio !== undefined ? Number(req.body.precio) : productoAnterior.precio,
-            imagen: req.file ? req.file.filename : productoAnterior.imagen
+            nombre: nombre || productoAnterior.nombre,
+            precio: precio !== undefined ? Number(precio) : productoAnterior.precio,
+            imagen: imagen || productoAnterior.imagen 
         });
 
         res.json(serializeProducto(producto));
     } catch (error) {
-        console.error(error);
+        console.error('Error al actualizar producto:', error);
+        
+        if (error.code === '23505') {
+            return res.status(400).json({ 
+                mensaje: 'Ya existe un producto con ese nombre' 
+            });
+        }
+        
+        res.status(400).json({ 
+            mensaje: 'Error al actualizar producto', 
+            error: error.message 
+        });
         next(error);
     }
 };
@@ -100,15 +134,30 @@ exports.actualizarProducto = async (req, res, next) => {
 exports.eliminarProducto = async (req, res, next) => {
     try {
         const id = Number(req.params.idProducto);
+
+        if (!id || isNaN(id)) {
+            return res.status(400).json({ 
+                mensaje: 'ID de producto inválido' 
+            });
+        }
+
         const eliminado = await Producto.eliminar(id);
 
         if (!eliminado) {
-            return res.status(404).json({ mensaje: 'Producto no encontrado' });
+            return res.status(404).json({ 
+                mensaje: 'Producto no encontrado' 
+            });
         }
 
-        res.json({ mensaje: 'El Producto se ha eliminado' });
+        res.json({ 
+            mensaje: 'El Producto se ha eliminado' 
+        });
     } catch (error) {
-        console.error(error);
+        console.error('Error al eliminar producto:', error);
+        res.status(400).json({ 
+            mensaje: 'Error al eliminar producto', 
+            error: error.message 
+        });
         next(error);
     }
 };
@@ -116,10 +165,21 @@ exports.eliminarProducto = async (req, res, next) => {
 exports.buscarProducto = async (req, res, next) => {
     try {
         const { query } = req.params;
+
+        if (!query || query.trim() === '') {
+            return res.status(400).json({ 
+                mensaje: 'Debes ingresar un término de búsqueda' 
+            });
+        }
+
         const productos = await Producto.buscar(query);
         res.json(productos.map(serializeProducto));
     } catch (error) {
-        console.error(error);
+        console.error('Error al buscar productos:', error);
+        res.status(400).json({ 
+            mensaje: 'Error al buscar productos', 
+            error: error.message 
+        });
         next(error);
     }
 };

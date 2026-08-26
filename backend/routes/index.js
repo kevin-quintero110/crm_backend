@@ -36,12 +36,10 @@ module.exports = function() {
     /** PRODUCTOS **/
     
     // NUEVOS PRODUCTOS
-    router.post('/productos',
-        auth,
-        productosController.subirArchivo,
-        productosController.nuevoProducto
-    
-    ); 
+router.post('/productos',
+    auth,
+    productosController.nuevoProducto 
+);
 
     //muestra todos los productos
     router.get('/productos',auth, productosController.mostrarProdutos)
@@ -51,11 +49,10 @@ module.exports = function() {
     router.get('/productos/:idProducto',auth, productosController.mostrarProduto)
 
     // actualizar productos
-    router.put('/productos/:idProducto', 
-        auth,
-        productosController.subirArchivo,
-        productosController.actualizarProducto
-    )
+router.put('/productos/:idProducto', 
+    auth,
+    productosController.actualizarProducto  // ✅ Solo el controlador
+);
 
     // eliminar producto
     router.delete('/productos/:idProducto',auth, productosController.eliminarProducto)

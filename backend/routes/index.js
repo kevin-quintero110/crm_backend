@@ -27,8 +27,8 @@ module.exports = function() {
     // RUTAS DE PRODUCTOS
     // ====================
     router.post('/productos', auth, productosController.nuevoProducto);
-    router.get('/productos', auth, productosController.mostrarProdutos);
-    router.get('/productos/:idProducto', auth, productosController.mostrarProduto);
+    router.get('/productos', auth, productosController.mostrarProductos); 
+    router.get('/productos/:idProducto', auth, productosController.mostrarProducto);
     router.put('/productos/:idProducto', auth, productosController.actualizarProducto);
     router.delete('/productos/:idProducto', auth, productosController.eliminarProducto);
     router.post('/productos/busqueda/:query', auth, productosController.buscarProducto);

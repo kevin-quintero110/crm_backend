@@ -1,0 +1,21 @@
+[2026-08-26T01:43:21.177Z] [INIT] Deep Copilot debug log started. file=c:\Users\kevin\OneDrive\Escritorio\crm_backend\.deep-copilot\logs\session-2026-08-26T01-43-21-158Z.log
+[2026-08-26T01:43:21.180Z] [ACTIVATE] {"version":"0.43.1"}
+[2026-08-26T01:43:21.187Z] [PROVIDERS_LOADED] {"count":4,"ids":["anthropic","custom","deepseek","openai"]}
+[2026-08-26T01:43:21.196Z] [TERMINAL_MONITOR_STARTED] {}
+[2026-08-26T01:43:21.204Z] [STATUSBAR_REGISTERED] {"id":"deepseekAgent.statusBar"}
+[2026-08-26T01:43:21.235Z] [INLINE_COMPLETION_REGISTERED]
+[2026-08-26T01:47:45.376Z] [USER_SEND] {"sid":"s_mt9fp8p4_92c1","len":4,"model":"deepseek-v4-flash","baseUrl":"","mode":"autopilot","text":"hola"}
+[2026-08-26T01:47:45.386Z] [INTERACTION_MODE] {"mode":"plan"}
+[2026-08-26T01:47:45.400Z] [TIKTOKEN_UNAVAILABLE] {"reason":"Cannot find module 'js-tiktoken'\nRequire stack:\n- c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js\n- c:\\Users\\kevin\\AppData\\Local\\Programs\\Microsoft VS Code\\a5b5009513\\resources\\app\\out\\vs\\workbench\\api\\node\\extensionHostProcess.js"}
+[2026-08-26T01:47:45.406Z] [ITER_START] {"sid":"s_mt9fp8p4_92c1","iter":1,"msg_count":2,"est_tokens":5835}
+[2026-08-26T01:47:45.411Z] [HTTP_REQUEST] {"url":"https://api.deepseek.com","model":"deepseek-v4-flash","msg_count":2}
+[2026-08-26T01:47:47.038Z] [HTTP_ERROR] {"status":402,"body":"{\"message\":\"Insufficient Balance\",\"type\":\"unknown_error\",\"param\":null,\"code\":\"invalid_request_error\"}"}
+[2026-08-26T01:47:47.040Z] [LOOP_ERROR] {"sid":"s_mt9fp8p4_92c1","message":"API 402: 402 Insufficient Balance\n\n{\"message\":\"Insufficient Balance\",\"type\":\"unknown_error\",\"param\":null,\"code\":\"invalid_request_error\"}","stack":"Error: API 402: 402 Insufficient Balance\n\n{\"message\":\"Insufficient Balance\",\"type\":\"unknown_error\",\"param\":null,\"code\":\"invalid_request_error\"}\n\tat q (c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js:394:4336)\n\tat yU (c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js:396:622)\n\tat process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\tat async hA.handleSend (c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js:581:2579)"}
+[2026-08-26T01:47:47.041Z] [SEND_END] {"sid":"s_mt9fp8p4_92c1","iters":0,"asst_chars":0}
+[2026-08-26T01:48:06.244Z] [USER_SEND] {"sid":"s_mt9fp8p4_92c1","len":4,"model":"deepseek-v4-pro","baseUrl":"","mode":"manual","text":"hola"}
+[2026-08-26T01:48:06.254Z] [INTERACTION_MODE] {"mode":"agent"}
+[2026-08-26T01:48:06.256Z] [ITER_START] {"sid":"s_mt9fp8p4_92c1","iter":1,"msg_count":3,"est_tokens":5517}
+[2026-08-26T01:48:06.258Z] [HTTP_REQUEST] {"url":"https://api.deepseek.com","model":"deepseek-v4-pro","msg_count":3}
+[2026-08-26T01:48:09.126Z] [HTTP_ERROR] {"status":402,"body":"{\"message\":\"Insufficient Balance\",\"type\":\"unknown_error\",\"param\":null,\"code\":\"invalid_request_error\"}"}
+[2026-08-26T01:48:09.127Z] [LOOP_ERROR] {"sid":"s_mt9fp8p4_92c1","message":"API 402: 402 Insufficient Balance\n\n{\"message\":\"Insufficient Balance\",\"type\":\"unknown_error\",\"param\":null,\"code\":\"invalid_request_error\"}","stack":"Error: API 402: 402 Insufficient Balance\n\n{\"message\":\"Insufficient Balance\",\"type\":\"unknown_error\",\"param\":null,\"code\":\"invalid_request_error\"}\n\tat q (c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js:394:4336)\n\tat yU (c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js:396:622)\n\tat process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n\tat async hA.handleSend (c:\\Users\\kevin\\.vscode\\extensions\\zhouchaunge.deep-copilot-0.43.1\\out\\extension.js:581:2579)"}
+[2026-08-26T01:48:09.127Z] [SEND_END] {"sid":"s_mt9fp8p4_92c1","iters":0,"asst_chars":0}

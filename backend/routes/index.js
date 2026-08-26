@@ -1,90 +1,52 @@
-const express =  require('express');
-const router =  express.Router();
+const express = require('express');
+const router = express.Router();
 
-const clienteController = require('../controllers/clienteController')
-const productosController =  require('../controllers/productosController')
-const pedidosController  =  require('../controllers/pedidosController')
-const usuariosController = require('../controllers/usuariosController')
-
-//middle para proteger las rutas
-const auth = require('../middleware/auth')
+// ✅ CORREGIDO: Todas las importaciones con nombres consistentes
+const clienteController = require('../controllers/clienteController'); // El archivo se llama clienteController
+const productosController = require('../controllers/productosController');
+const pedidosController = require('../controllers/pedidosController');
+const usuariosController = require('../controllers/usuariosController');
+const auth = require('../middleware/auth');
 
 module.exports = function() {
 
     router.get('/', (req, res) => {
         res.json({ mensaje: 'API CRM funcionando' })
-    })
+    });
 
-    // agrega nuevos clientes via post
-    router.post('/clientes', auth, clienteController.nuevoCliente)
+    // ====================
+    // RUTAS DE CLIENTES
+    // ====================
+    router.post('/clientes', auth, clienteController.nuevoCliente);
+    router.get('/clientes', auth, clienteController.mostrarClientes);
+    router.get('/clientes/:idCliente', auth, clienteController.mostrarCliente);
+    router.put('/clientes/:idCliente', auth, clienteController.actualizarCliente);
+    router.delete('/clientes/:idCliente', auth, clienteController.eliminarCliente);
 
-    // Obtener todos los clientes
-    router.get('/clientes', auth, clienteController.mostrarClientes)
+    // ====================
+    // RUTAS DE PRODUCTOS
+    // ====================
+    router.post('/productos', auth, productosController.nuevoProducto);
+    router.get('/productos', auth, productosController.mostrarProdutos);
+    router.get('/productos/:idProducto', auth, productosController.mostrarProduto);
+    router.put('/productos/:idProducto', auth, productosController.actualizarProducto);
+    router.delete('/productos/:idProducto', auth, productosController.eliminarProducto);
+    router.post('/productos/busqueda/:query', auth, productosController.buscarProducto);
 
-    // Muestra un cliente en especifico
-    router.get('/clientes/:idCliente', auth, clienteController.mostrarCliente)
+    // ====================
+    // RUTAS DE PEDIDOS
+    // ====================
+    router.post('/pedidos/nuevo/:idUsuario', auth, pedidosController.nuevoPedido);
+    router.get('/pedidos', auth, pedidosController.mostrarPedidos);
+    router.get('/pedidos/:idPedido', auth, pedidosController.mostrarPedido);
+    router.put('/pedidos/:idPedido', auth, pedidosController.actualizarPedido);
+    router.delete('/pedidos/:idPedido', auth, pedidosController.eliminarPedido);
 
-    // Actualizar Cliente
-    router.put('/clientes/:idCliente', auth, clienteController.actualizarCliente)
+    // ====================
+    // RUTAS DE USUARIOS
+    // ====================
+    router.post('/crear-cuenta', usuariosController.registrarUsuario);
+    router.post('/iniciar-sesion', usuariosController.autenticarUsuario);
 
-    // borrar Cliente
-    router.delete('/clientes/:idCliente', auth, clienteController.eliminarCliente)
-
-
-
-
-    /** PRODUCTOS **/
-    
-    // NUEVOS PRODUCTOS
-router.post('/productos',
-    auth,
-    productosController.nuevoProducto 
-);
-
-    //muestra todos los productos
-    router.get('/productos',auth, productosController.mostrarProdutos)
-
-
-    // muestra un producto en especifico
-    router.get('/productos/:idProducto',auth, productosController.mostrarProduto)
-
-    // actualizar productos
-router.put('/productos/:idProducto', 
-    auth,
-    productosController.actualizarProducto  // ✅ Solo el controlador
-);
-
-    // eliminar producto
-    router.delete('/productos/:idProducto',auth, productosController.eliminarProducto)
-
-    //Busqueda de productos
-    router.post('/productos/busqueda/:query',auth, productosController.buscarProducto)
-
-    //* PEDIDOS *//
-
-    // agregar nuevos pedidos
-    router.post('/pedidos/nuevo/:idUsuario', auth,pedidosController.nuevoPedido)
-
-
-    // mpstrar todos los pedidos
-    router.get('/pedidos',auth, pedidosController.mostrarPedidos)
-
-    //mostrar un pedido por id
-    router.get('/pedidos/:idPedido',auth, pedidosController.mostrarPedido)
-
-    
-    //actualizar un pedido por id
-    router.put('/pedidos/:idPedido',auth, pedidosController.actualizarPedido)
-    
-
-    //eliminar un pedido por id
-    router.delete('/pedidos/:idPedido',auth, pedidosController.eliminarPedido)
-    
-
-
-    //usuarios
-    router.post('/crear-cuenta', usuariosController.registrarUsuario)
-
-    router.post('/iniciar-sesion', usuariosController.autenticarUsuario)
-    return router
-}
+    return router;
+};

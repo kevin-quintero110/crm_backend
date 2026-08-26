@@ -41,6 +41,7 @@ module.exports = function() {
     router.get('/pedidos/:idPedido', auth, pedidosController.mostrarPedido);
     router.put('/pedidos/:idPedido', auth, pedidosController.actualizarPedido);
     router.delete('/pedidos/:idPedido', auth, pedidosController.eliminarPedido);
+    router.patch('/pedidos/:idPedido/notificar', auth, pedidosController.marcarNotificado);
 
     // ====================
     // RUTAS DE USUARIOS
